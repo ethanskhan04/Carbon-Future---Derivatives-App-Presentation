@@ -1,4 +1,4 @@
-# <App name>
+# EU Carbon Desk — EUA Futures Hedging & Abatement Simulator
 
 MSF 8615 Derivatives, Fall 2026 · Team: <names>
 
@@ -19,25 +19,30 @@ the critic's review, examiner practice), scored against `RUBRIC.md`.
 | `RUBRIC.md` | You read it | How the app is graded |
 | `AGENTS.md` | The agent | Standing rules it reads every session. Add a rule when it repeats a mistake |
 | `PLAN.md` | The agent | Notes on the current task, so a new session can pick up where the last one stopped |
-| `app.py`, `pricing.py`, `tests/`, `data/` | Code | The page, the formulas, the checks, the dated data files |
+| `app.py`, `eua.py`, `pricing.py`, `tests/`, `data/` | Code | The carbon dashboard, formulas (plus original option-pricing example), checks, and any dated data files |
 | `docs/` | You, when needed | Guides: your laptop setup, setting up your agent, how Streamlit works, git as a team |
 
 To read a `.md` file with its formatting: on github.com, click it. In a Codespace, right-click it
 and choose **Open Preview** (Ctrl+Shift+V).
 
 ## The question
-<One or two sentences: what decision, calculation, or risk does the app help a user understand?>
+How can an EU ETS-regulated company plan its future EUA purchase costs using **long EUA futures**, and when should it **reduce emissions** rather than **buy allowances**? This educational dashboard lets users adjust a company's emissions, carbon prices, hedge ratio and abatement costs to see the trade-offs.
 
 ## Inputs and outputs
-- Inputs: <what the user enters or uploads>
-- Outputs: <numbers, charts, and what they mean>
+- **Market inputs (all hypothetical):** EUA spot price (€/tCO₂e), annual continuously compounded funding rate (%), optional carry benefit (%), maturity (months), theoretical price or user-assumed futures quote (€/tCO₂e).
+- **Company inputs (all hypothetical):** tonnes of emissions, reduction capacity and planned cuts (%), hedge target (%), and contract rounding (floor/nearest/ceil).
+- **Abatement inputs (all hypothetical):** marginal reduction cost of the first and last feasible tonne (€/tCO₂e), plus low/base/high future spot scenarios.
+- **Outputs:** transparent futures forward curve and estimate, whole ICE contracts bought **long**, volume actually hedged, futures gain/loss, gross and net EUA purchase costs, a marginal abatement cost chart, cost-minimizing reduction, scenario table and CSV download.
+- **User interpretation:** futures manage the **price** risk of future purchases; abatement reduces the **quantity** that the company needs to cover.
 
 ## Data
-<Where each file in `data/` comes from, when it was saved, and what is observed versus assumed.>
+**No market data is embedded or fetched.** Starting values (for example, spot €75/t, a 3% funding rate, and 80,000 t of emissions) are **clearly labeled hypothetical scenario assumptions**. Users can replace them with their own values. Scenario CSVs are computed locally from the entered assumptions and are not market-price histories.
 
 | File in `data/` | Source | Date and time saved | Terms of use: can it be public? |
 |---|---|---|---|
-| | | | |
+| No snapshots yet | N/A — illustrative user inputs only | N/A | N/A |
+
+**Verified market specification (not a quote):** [ICE Endex EUA Futures, contract specifications](https://www.ice.com/products/197/EUA-Futures/specs), accessed 2026-10-26: the standard contract covers **1,000 EUAs**, each one tonne of CO₂e, prices quoted in EUR per tonne; futures are **physically delivered**. The [ESMA 2024 Carbon Markets Report](https://www.esma.europa.eu/sites/default/files/2024-10/ESMA50-43599798-10379_Carbon_markets_report_2024.pdf) describes financing as a primary component of EUA futures carry; historical quotes and actual carry are not reproduced here.
 
 - Save market data as dated files, for example `cboe_spx-options_2026-10-20.csv`, and show the date
   on screen.
@@ -46,11 +51,22 @@ and choose **Open Preview** (Ctrl+Shift+V).
 - Hypothetical inputs and stress scenarios are fine. Label them as such.
 
 ## Method
-<Formulas and model assumptions, in plain English. Cite the textbook section.>
+Calculations live in `eua.py` (pure Python; no Streamlit) and are called by `app.py`.
+
+1. **Futures pricing (EUR/EUA):** `F(0,T) = S(0) × exp[(r − y) × T]`, where `S(0)` is assumed current spot (EUR/EUA), `r` is the *continuously compounded annual* funding rate (decimal), `y` is optional annual carry benefit (decimal), and `T = months/12` years. Use `y=0` for the introductory financing-only case. A *modeled* future value is not a forecast or observed executable quote. The forward-curve chart holds `r` and `y` constant across maturities. The user may instead enter a hypothetical futures quote for the hedge.
+2. **Hedge size (ICE lots):** `lots = floor[(planned remaining tonnes × desired hedge fraction) / 1,000]` by default. Nearest or ceiling rounding may also be chosen. Each lot is 1,000 EUAs and a company that will purchase allowances later is **long** futures. Actual coverage is `lots × 1,000 / planned remaining tonnes`; whole-lot rounding means the actual ratio can differ from the target.
+3. **Future cost and futures P&L (EUR):** `unhedged purchase = Q × S(T)`; `long futures P&L = lots × 1,000 × [F(T) − F(0)]`; `hedged purchase = unhedged purchase − P&L`. A simplifying **zero terminal basis** assumption uses `F(T)=S(T)` and expresses physical-delivery futures in cash-equivalent cost/P&L terms. This is *not* a daily settlement, margin cash-flow, or delivery accounting model.
+4. **Cut vs. buy (EUR/tCO₂e and EUR):** marginal abatement cost rises linearly as `MAC(x) = a + (b − a) × x / A`, for a maximum feasible cut `A`; total reduction expense equals its integral, `a×x + (b−a)×x²/(2A)`. A company minimizes `abatement expense + [baseline emissions − x] × assumed future EUA spot`, subject to `0 ≤ x ≤ A`. The optimal reduction equals the clipped solution of `MAC(x) = future EUA price`, with flat-cost and zero-capacity edge cases handled.
+5. **Combined strategy:** the hedge is sized against **planned** cuts, and then kept fixed across spot-price scenarios; the program's physical abatement cost is added to the net allowance bill. If the plan changes materially, the hedge must be resized to avoid excess exposure.
+
+Useful public references: [ICE EUA futures specification](https://www.ice.com/products/197/EUA-Futures/specs) (contract and physical delivery); [ESMA, *Carbon Markets Report 2024*](https://www.esma.europa.eu/sites/default/files/2024-10/ESMA50-43599798-10379_Carbon_markets_report_2024.pdf) (cost-of-carry context). The pricing relation is the basic commodity forwards cost-of-carry framework covered by introductory derivatives courses.
 
 ## Tests
-Run `pytest`. Each test compares our code with a number we checked independently:
-- `tests/test_pricing.py`: Black-Scholes prices match Hull's Chapter 15 example; put-call parity holds.
+Run `pytest` from the repository root. Checks are deterministic and do not require live feeds.
+- `tests/test_eua.py`: ICE 1,000-EUA contract specification, expiry and flat-carry pricing identities, discounting identity, monotonic sensitivities, three whole-lot rounding modes, a fully hedged purchase-cost identity, zero-hedge and partial-hedge accounting, basis sensitivity, abatement integration checked by an independent trapezoid method, optimal cut checked against a brute-force grid search, and invalid-input cases.
+- `tests/test_pricing.py`: original template's Black–Scholes call and put checks against the documented Hull example and put-call parity (retained rather than deleted).
+
+**Status (2026-10-26):** `python -m pytest -q` → **23 passed**. This tests the computational core and identities, not exchange execution, real quotes or broker margining.
 
 The agent skill in `.agents/skills/check-the-numbers/` tells coding agents how to add checks like these.
 
@@ -71,7 +87,11 @@ New to Streamlit? `docs/streamlit.md` explains how an app works (the script reru
 bottom on every click), with caching, layout and deployment.
 
 ## Limitations
-<What the app cannot tell you. Which inputs are scenarios rather than observed prices?>
+- **Not an exchange-connected app:** no real-time or historical market quotes, transaction costs, liquidity, bid–ask quotes, official compliance calculations, risk premium estimation, or investment advice.
+- **Simplified futures cash flows:** actual ICE EUA futures are physically delivered; this simulation presents equivalent expiry economics and omits daily variation-margin flows, initial margin, funding and delivery logistics. With 1,000-EUA lots, a small company may not be able to hedge its full exposure without overshooting.
+- **Basis and timing risk:** assumes the future price at hedge closeout converges to the EUA compliance purchase price on the same date; real mismatch in time or index can impair the hedge.
+- **Physical abatement costs:** assumes continuous marginal costs, no fixed costs, instantaneous and feasible technology. No allowance allocations, banking schedule, timing differences, uncertain actual emissions, or changing policy regime are included.
+- **Model is not a forecast:** the cost-of-carry calculation, optional carry benefit, scenarios and emissions are assumptions, not observed market conditions.
 
 ## AI use
 <Short summary. Details in `AI_LOG.md`.>
