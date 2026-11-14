@@ -10,6 +10,7 @@ to explain at the demo.
 | Date | Who | Tool and model | What we asked | What we kept or changed | How we checked it |
 |---|---|---|---|---|---|
 | 2026-10-20 | (name) | GitHub Copilot, Auto | Explain pricing.py and the tests | Nothing changed | Read the code and ran pytest |
+| 2026-11-14 | Sadie Barbera (sbarbera34) | Claude (Opus 5.5) | How to add the eua.py and app.py files from Annie's zip to the repo, and help writing hand-check tests for eua.py | Kept the three tests (futures price, 40 lots, rounding down to 26); wrote my own commit message instead of the Copilot suggestion | Worked each number by hand: 75 × e^(0.03 × 1) = 77.28; 80,000 × 50% ÷ 1,000 = 40 lots; 80,000 × 33.3% ÷ 1,000 = 26.64 → 26. Tests passed on GitHub (green ✓) |
 
 ## 2. Critic review
 Run the critic agent in a **new chat session**, before each milestone and before the demo. Log every
