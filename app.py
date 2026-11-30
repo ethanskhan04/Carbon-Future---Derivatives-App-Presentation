@@ -50,7 +50,7 @@ def themed_chart(chart: alt.Chart, height: int = 320) -> None:
             domainColor="#40566a", tickColor="#40566a", labelFontSize=12,
             titleFontSize=12,
         ).configure_legend(labelColor="#b9cbdb", titleColor="#b9cbdb"),
-        use_container_width=True,
+        width="stretch",
     )
 
 
@@ -135,6 +135,8 @@ mc3.metric("Planned allowance need", tonnes(planned_remaining))
 mc4.metric("Base net carbon outlay", eur(planned_cost["abatement_cost_eur"] + base_hedge["hedged_eur"]),
            help="Planned emissions reduction expense + allowance purchase expense − futures gain (or + loss).")
 
+if not downside <= expected <= upside:
+    st.warning("**Scenario order:** the lower, base and higher future EUA spot prices are not in ascending order, so the scenario names may not match the prices. Check section 04 in the sidebar.")
 if covered > planned_remaining:
     st.warning(f"**Overhedge:** {tonnes(covered)} in futures exceeds {tonnes(planned_remaining)} in planned EUA needs. Try floor rounding or a smaller hedge ratio.")
 
@@ -272,7 +274,7 @@ with abatement_tab:
          "Abatement (€)": ideal_case["abatement_cost_eur"],
          "EUAs (€)": ideal_case["allowance_cost_eur"], "Total (€)": ideal_case["total_cost_eur"]},
     ])
-    st.dataframe(compare, hide_index=True, use_container_width=True,
+    st.dataframe(compare, hide_index=True, width="stretch",
                  column_config={"Reduce (t)": st.column_config.NumberColumn(format="%.0f"),
                                 "Abatement (€)": st.column_config.NumberColumn(format="€%.0f"),
                                 "EUAs (€)": st.column_config.NumberColumn(format="€%.0f"),
@@ -294,7 +296,7 @@ with scenario_tab:
             "Total net compliance (€)": cash["hedged_eur"] + planned_cost["abatement_cost_eur"],
         })
     scenario_df = pd.DataFrame(rows)
-    st.dataframe(scenario_df, use_container_width=True, hide_index=True,
+    st.dataframe(scenario_df, width="stretch", hide_index=True,
                  column_config={"Expiry EUA spot (€/t)": st.column_config.NumberColumn(format="€%.2f"),
                                 "Allowance purchase (€)": st.column_config.NumberColumn(format="€%.0f"),
                                 "Long futures gain/(loss) (€)": st.column_config.NumberColumn(format="€%.0f"),
