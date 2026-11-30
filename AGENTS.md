@@ -8,7 +8,7 @@ and current. When an agent makes the same mistake twice, add a rule here.
 - Teams have 3-5 students. Each member needs at least one own-account commit visible on GitHub.
 - Read RUBRIC.md for assessment criteria. Do not alter it to improve a score.
 - MSF 8615 Derivatives (Villanova) student team project, built with Streamlit.
-- App: <one sentence: what question does the app help a user answer?>
+- App: how can an EU ETS company plan the cost of the allowances it must buy using long EUA futures, and when is cutting emissions cheaper than buying allowances?
 - Users: classmates and recruiters. Explain every result in plain English on screen.
 
 ## Structure
@@ -80,6 +80,7 @@ Keep each step small enough for us to review in one sitting.
   State units in every docstring.
 - Never put API keys or passwords in code. Use Streamlit secrets or Codespaces secrets.
 - One feature or fix per step. Keep changes small enough for us to review.
+- The README Tests section must match the last `pytest -q` output: update its file list and test count in the same step as the tests.
 
 ## Before you say a task is done
 1. Run `pytest` and report the result.
