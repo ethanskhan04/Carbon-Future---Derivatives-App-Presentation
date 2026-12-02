@@ -14,11 +14,10 @@ Have the repository ready for the December 8 group presentation and demo: full t
 
 ## Next steps
 1. Confirm Dr. Velthuis has accepted the collaborator invitation re-sent to `velthuis` on 2026-11-30 (the first one expired; GitHub invitations lapse after 7 days).
-2. Deploy on Streamlit Community Cloud (share.streamlit.io) and put the link in the README's "Live app" line.
-3. Add the AI_LOG.md row for building `eua.py` and `app.py`, and remove the template's example row if nobody did that step.
-4. Run the `critic` agent in a new Copilot session on the latest commit and log its findings in AI_LOG.md section 2.
-5. Run the `examiner` agent with all three members and paste its report into AI_LOG.md section 3.
-6. Add backup screenshots of the four tabs in `docs/screenshots/`.
+2. Add the AI_LOG.md row for building `eua.py` and `app.py`.
+3. Run the `critic` agent in a new Copilot session on the latest commit and log its findings in AI_LOG.md section 2.
+4. Run the `examiner` agent with all three members and paste its report into AI_LOG.md section 3.
+5. Add backup screenshots of the four tabs in `docs/screenshots/`.
 
 ## Open questions
 - How long is the presentation slot, and in what order do the three of us present?
