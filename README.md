@@ -2,7 +2,7 @@
 
 MSF 8615 Derivatives, Villanova University · Team: Sadie Barbera, Annie Nguyen, Ethan Khan
 
-**Live app:** not deployed yet. Until the Streamlit Community Cloud link is added here, run the app with the steps in [How to run](#how-to-run).
+**Live app:** https://carbon-futures.streamlit.app/
 
 ## The question
 How can an EU ETS-regulated company plan its future EUA purchase costs using **long EUA futures**, and when should it **reduce emissions** rather than **buy allowances**? This educational dashboard lets users adjust a company's emissions, carbon prices, hedge ratio and abatement costs to see the trade-offs.
