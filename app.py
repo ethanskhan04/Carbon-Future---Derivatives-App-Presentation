@@ -222,7 +222,9 @@ with hedge_tab:
     with eq2:
         st.markdown("**With long futures**")
         st.latex(r"C_{\mathrm{hedged}}=Q S_T-N(1{,}000)(F_T-F_0)")
-    st.success(f"At the **base scenario** of {eur(expected, 2)}/t, the futures position earns {eur(base_hedge['futures_pnl_eur'])} if prices converge. Your net allowance bill becomes **{eur(base_hedge['hedged_eur'])}**, compared with **{eur(base_hedge['unhedged_eur'])}** without the hedge.")
+    futures_pnl = base_hedge["futures_pnl_eur"]
+    pnl_words = f"earns {eur(futures_pnl)}" if futures_pnl >= 0 else f"loses {eur(-futures_pnl)}"
+    st.success(f"At the **base scenario** of {eur(expected, 2)}/t, the futures position {pnl_words} if prices converge. Your net allowance bill becomes **{eur(base_hedge['hedged_eur'])}**, compared with **{eur(base_hedge['unhedged_eur'])}** without the hedge.")
     st.caption("A futures gain is not free money: if prices instead fall, a long futures position loses value, offsetting the benefit of cheaper allowances.")
 
 with abatement_tab:
@@ -276,9 +278,9 @@ with abatement_tab:
     ])
     st.dataframe(compare, hide_index=True, width="stretch",
                  column_config={"Reduce (t)": st.column_config.NumberColumn(format="%.0f"),
-                                "Abatement (€)": st.column_config.NumberColumn(format="€%.0f"),
-                                "EUAs (€)": st.column_config.NumberColumn(format="€%.0f"),
-                                "Total (€)": st.column_config.NumberColumn(format="€%.0f")})
+                                "Abatement (€)": st.column_config.NumberColumn(format="€%,.0f"),
+                                "EUAs (€)": st.column_config.NumberColumn(format="€%,.0f"),
+                                "Total (€)": st.column_config.NumberColumn(format="€%,.0f")})
     st.caption("This comparison excludes futures. Abatement is a physical cost-reduction choice; hedging is a separate financial price-risk choice. Re-size futures if the company's planned emissions change.")
 
 with scenario_tab:
@@ -298,11 +300,11 @@ with scenario_tab:
     scenario_df = pd.DataFrame(rows)
     st.dataframe(scenario_df, width="stretch", hide_index=True,
                  column_config={"Expiry EUA spot (€/t)": st.column_config.NumberColumn(format="€%.2f"),
-                                "Allowance purchase (€)": st.column_config.NumberColumn(format="€%.0f"),
-                                "Long futures gain/(loss) (€)": st.column_config.NumberColumn(format="€%.0f"),
-                                "Net EUA bill (€)": st.column_config.NumberColumn(format="€%.0f"),
-                                "Cutting program (€)": st.column_config.NumberColumn(format="€%.0f"),
-                                "Total net compliance (€)": st.column_config.NumberColumn(format="€%.0f")})
+                                "Allowance purchase (€)": st.column_config.NumberColumn(format="€%,.0f"),
+                                "Long futures gain/(loss) (€)": st.column_config.NumberColumn(format="€%,.0f"),
+                                "Net EUA bill (€)": st.column_config.NumberColumn(format="€%,.0f"),
+                                "Cutting program (€)": st.column_config.NumberColumn(format="€%,.0f"),
+                                "Total net compliance (€)": st.column_config.NumberColumn(format="€%,.0f")})
     plot_df = scenario_df.melt(id_vars=["Scenario"], value_vars=["Allowance purchase (€)", "Net EUA bill (€)"],
                                var_name="Strategy", value_name="Cost (€)")
     bar = alt.Chart(plot_df).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
