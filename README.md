@@ -4,6 +4,8 @@ MSF 8615 Derivatives, Villanova University · Team: Sadie Barbera, Annie Nguyen,
 
 **Live app:** https://carbon-futures.streamlit.app/
 
+If the link opens on a sleep screen, click "Yes, get this app back up!" and wait about a minute: Streamlit Community Cloud puts an app to sleep after 12 hours without a visit. Backup screenshots of the live app, taken on 2026-12-06 with the default inputs, are in [`docs/screenshots/`](docs/screenshots/).
+
 ## The question
 How can an EU ETS-regulated company plan its future EUA purchase costs using **long EUA futures**, and when should it **reduce emissions** rather than **buy allowances**? This educational dashboard lets users adjust a company's emissions, carbon prices, hedge ratio and abatement costs to see the trade-offs.
 
@@ -58,7 +60,7 @@ Run `pytest` from the repository root. The 38 tests use fixed inputs and no live
 
 **Tolerances:** lot counts and whole-number products are exact. Prices in €/t use `abs=0.01` because the app shows cents. Euro totals use `abs=1` because the app shows whole euros.
 
-**What the tests cannot establish:** that the cost-of-carry model matches real ICE quotes (no market data is used), anything about margin or daily settlement cash flows, whether a linear abatement cost curve fits a real company, or how the page looks.
+**What the tests cannot establish:** that the cost-of-carry model matches real ICE quotes (no market data is used), anything about margin or daily settlement cash flows, whether a linear abatement cost curve fits a real company, or how the page looks. The page test reads six headline cards only: a wiring mistake in the two tables, the hedge-tab sentence, the "Effective coverage" and "EUAs still to buy" cards or the custom-quote path would not fail a test (2026-12-06 critic review: 11 of 20 such planted bugs in `app.py` passed; details in `AI_LOG.md`). Those numbers were checked by separate arithmetic on that date instead.
 
 The agent skill in `.agents/skills/check-the-numbers/` tells coding agents how to add checks like these.
 
@@ -82,7 +84,7 @@ New to Streamlit? `docs/streamlit.md` explains how an app works (the script reru
 - **Model is not a forecast:** the cost-of-carry calculation, optional carry benefit, scenarios and emissions are assumptions, not observed market conditions. Every input is a scenario; nothing on screen is an observed price.
 
 ## AI use
-AI tools were used throughout, and the team is responsible for all of the output. GitHub Copilot and Claude were used to build `eua.py` and `app.py`. Claude (Opus 5.5) helped write the hand-check tests. Claude (Fable 5.2, in Chrome) reviewed the repository on 2026-11-30, restored the missing test and theme files, added tests and drafted the update to this page. What we asked, what we kept and how we checked each piece are in `AI_LOG.md`.
+AI tools were used throughout, and the team is responsible for all of the output. GitHub Copilot and Claude were used to build `eua.py` and `app.py`. Claude (Opus 5.5) helped write the hand-check tests. Claude (Fable 5.2, in Chrome) reviewed the repository on 2026-11-30, restored the missing test and theme files, added tests and drafted the update to this page. Claude (Fable 5.2, in Chrome) also made small display fixes on 2026-12-02, and on 2026-12-06 checked the repository against the rubric, ran a critic review of commit `8fd219f`, added the backup screenshots and wrote the matching log rows; it changed no code or tests that day. What we asked, what we kept and how we checked each piece are in `AI_LOG.md`.
 
 ## Team contributions
 | Name | GitHub username | Main contributions | Own-account commits |
@@ -105,7 +107,7 @@ The team can explain what the app computes, why the method fits the question, an
 | `app.py`, `eua.py`, `tests/`, `data/` | Code | The page, the carbon formulas, the checks, and the (empty) data folder |
 | `pricing.py` | Code | The template's Black–Scholes example, kept with its tests; the app does not use it |
 | `.streamlit/config.toml` | Streamlit | The dark theme the page is designed for |
-| `docs/` | You, when needed | Guides: laptop setup, coding agents, Streamlit, git as a team |
+| `docs/` | You, when needed | Guides: laptop setup, coding agents, Streamlit, git as a team. `docs/screenshots/` holds the backup screenshots of the app |
 | `EU_Carbon_Desk_Streamlit_Updated.zip` | Archive | The first upload of the app, kept for reference; its files now live in the repository itself |
 
 To read a `.md` file with its formatting: on github.com, click it. In a Codespace, right-click it and choose **Open Preview** (Ctrl+Shift+V).
