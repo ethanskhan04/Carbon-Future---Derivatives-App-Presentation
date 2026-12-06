@@ -41,9 +41,27 @@ def test_forward_increases_with_funding_and_decreases_with_benefit():
 
 
 def test_hedge_contracts_never_increase_past_floor_target():
+    # Hand arithmetic: 64,500 t x 75% / 1,000 = 48.375 lots -> floor 48, nearest 48, ceil 49
     assert contracts_to_buy(64_500, .75, rounding="floor") == 48
     assert contracts_to_buy(64_500, .75, rounding="nearest") == 48
     assert contracts_to_buy(64_500, .75, rounding="ceil") == 49
+
+
+def test_ceil_rounding_does_not_add_a_lot_at_an_exact_count():
+    # Hand arithmetic: 64,000 t x 75% / 1,000 = 48.00 lots exactly, so every mode gives 48.
+    # A ceil bug that always adds a lot would give 49 here (2026-12-06 critic finding).
+    for mode in ("floor", "nearest", "ceil"):
+        assert contracts_to_buy(64_000, .75, rounding=mode) == 48
+
+
+def test_unhedged_tonnes_and_effective_price_per_tonne():
+    # Default base scenario: 64,000 t needed, 48 lots cover 48,000 t, so 16,000 t stay unhedged.
+    # Separate method for the average cost: unhedged tonnes at spot plus hedged tonnes at the
+    # entry price, (16,000 x 90 + 48,000 x 77.2841) / 64,000 = (1,440,000 + 3,709,637) / 64,000
+    # = 80.46 EUR/t (2026-12-06 critic finding: these two values had no test)
+    flows = hedge_cash_flows(64_000, 90, 75 * exp(0.03), 48)
+    assert flows["unhedged_tonnes"] == 16_000
+    assert flows["effective_eur_per_tonne"] == pytest.approx(80.46, abs=0.01)
 
 
 def test_hedge_full_coverage_locks_economic_per_tonne_cost():
@@ -99,12 +117,18 @@ def test_optimal_abatement_matches_brute_force_grid_search():
 
 
 def test_optimal_abate_zero_when_euas_cheap_and_capacity_when_expensive():
+    # Cost line from 30 to 90 EUR/t over 100 t. At 10 EUR/t even the first tonne (30) costs more
+    # than an allowance: cut 0. At 110 EUR/t even the last tonne (90) is cheaper: cut all 100 t.
+    # With zero capacity nothing can be cut: 0.
     assert optimal_abatement(10, 200, 100, 30, 90) == 0
     assert optimal_abatement(110, 200, 100, 30, 90) == 100
     assert optimal_abatement(70, 200, 0, 30, 90) == 0
 
 
 def test_constant_mac_corner_solution():
+    # Flat cost of 60 EUR/t for up to 50 t. At 50 EUR/t an allowance is cheaper than any cut: 0.
+    # At 60 EUR/t it is a tie (every tonne costs the same either way); the code's convention is
+    # to cut the full 50 t (2026-12-06 critic finding: tie case).
     assert optimal_abatement(50, 100, 50, 60, 60) == 0
     assert optimal_abatement(60, 100, 50, 60, 60) == 50
 
