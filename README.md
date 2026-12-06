@@ -44,17 +44,17 @@ Calculations live in `eua.py` (pure Python; no Streamlit) and are called by `app
 Public references: [ICE EUA futures specification](https://www.ice.com/products/197/EUA-Futures/specs) (contract and physical delivery); [ESMA, *Carbon Markets Report 2024*](https://www.esma.europa.eu/sites/default/files/2024-10/ESMA50-43599798-10379_Carbon_markets_report_2024.pdf) (cost-of-carry context).
 
 ## Tests
-Run `pytest` from the repository root. The 38 tests use fixed inputs and no live data, so they give the same result every run. GitHub Actions runs them on every push (`.github/workflows/tests.yml`).
+Run `pytest` from the repository root. The 40 tests use fixed inputs and no live data, so they give the same result every run. GitHub Actions runs them on every push (`.github/workflows/tests.yml`).
 
 | File | Tests | What it checks | Independent reference |
 |---|---|---|---|
 | `tests/test_hand_checks.py` | 3 | Futures price for the default inputs; lot counts | Hand calculations, written in the comments |
 | `tests/test_displayed_numbers.py` | 9 | Each headline number on the default screen: lots, futures gain or loss and net EUA bill in all three scenarios, planned-cut cost, net carbon outlay, cost-minimizing cut and savings. Also nearest rounding and the allowance bill on remaining tonnes | Arithmetic written out step by step in the comments; no expected value comes from `eua.py` |
-| `tests/test_eua.py` | 19 | ICE lot size; pricing identities (futures equals spot at expiry, flat curve when `r = y`, discounting back to spot, direction of sensitivities); rounding modes; full-hedge lock-in; zero and partial hedge accounting; basis sensitivity; abatement cost against a trapezoid; optimal cut against a brute-force grid search; invalid inputs | ICE specification; no-arbitrage and accounting identities; a second numerical method |
+| `tests/test_eua.py` | 21 | ICE lot size; pricing identities (futures equals spot at expiry, flat curve when `r = y`, discounting back to spot, direction of sensitivities); rounding modes, including ceil at an exact lot count; unhedged tonnes and average cost per tonne; full-hedge lock-in; zero and partial hedge accounting; basis sensitivity; abatement cost against a trapezoid; optimal cut against a brute-force grid search; invalid inputs | ICE specification; no-arbitrage and accounting identities; a second numerical method |
 | `tests/test_app_smoke.py` | 3 | The app starts without an error and the page shows the hand-checked headline numbers; warnings appear for out-of-order scenarios and for over-hedging | The same hand calculations, read from the rendered page |
 | `tests/test_pricing.py` | 4 | The template's Black–Scholes example (kept; the app does not use it) | Hull Ch. 15 worked example; put-call parity |
 
-**Status (2026-11-30):** `pytest -q` → **38 passed**.
+**Status (2026-12-06):** `pytest -q` → **40 passed**.
 
 **Planted-bug check (2026-11-30):** 15 deliberate bugs were put into `eua.py` one at a time (for example a flipped P&L sign, a 100-tonne lot, a missing ½ in the abatement area). The tests failed for all 15. Before `tests/test_eua.py` was restored and `tests/test_displayed_numbers.py` was added, they failed for only 4. Details are in `AI_LOG.md`.
 
